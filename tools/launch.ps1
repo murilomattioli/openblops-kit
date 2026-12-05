@@ -762,6 +762,45 @@ if (-not (Test-Path -LiteralPath (Join-Path $dir 'noupdate'))) {
 
 try { Show-SteamRefresh -BeforeGame } catch { Write-Log "atualização do Steam falhou: $($_.Exception.Message)" }
 
+function Get-VcRuntimeVersion {
+    # O jogo é 32 bits: usa o MSVCP140.dll de SysWOW64 (ou System32 num Windows 32 bits).
+    $sys = Join-Path $env:SystemRoot 'SysWOW64'
+    if (-not (Test-Path -LiteralPath $sys)) { $sys = Join-Path $env:SystemRoot 'System32' }
+    $dll = Join-Path $sys 'msvcp140.dll'
+    if (-not (Test-Path -LiteralPath $dll)) { return $null }
+    $v = (Get-Item -LiteralPath $dll).VersionInfo
+    return [version]::new($v.FileMajorPart, $v.FileMinorPart, $v.FileBuildPart, $v.FilePrivatePart)
+}
+
+function Confirm-VcRuntime {
+    # Os .exe são compilados com MSVC 14.4x: com um runtime anterior ao 14.40, o std::mutex quebra dentro do
+    # MSVCP140.dll (0xC0000005) e o jogo fecha ao entrar numa partida.
+    $min = [version]'14.40.0.0'
+    $atual = Get-VcRuntimeVersion
+    if ($atual -and $atual -ge $min) { return }
+    $shown = if ($atual) { $atual.ToString() } else { '-' }
+    Write-Log "Visual C++ x86 desatualizado ($shown); mínimo $min"
+    $r = Show-KitDialog -IconPath $icon -Title 'OpenBLOPS Kit' -Heading (L 'vcrt.heading') -Text (L 'vcrt.text' $shown) `
+        -Buttons (L 'vcrt.install'), (L 'common.later')
+    if ($r.Index -ne 0) { return }
+    try {
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+        $setup = Join-Path $env:TEMP 'vc_redist.x86.exe'
+        Invoke-WebRequest -Uri 'https://aka.ms/vs/17/release/vc_redist.x86.exe' -OutFile $setup -UseBasicParsing -TimeoutSec 180
+        $sig = Get-AuthenticodeSignature -LiteralPath $setup
+        if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation') { throw 'assinatura do instalador inválida' }
+        $p = Start-Process -FilePath $setup -ArgumentList '/install', '/quiet', '/norestart' -Verb RunAs -Wait -PassThru
+        Write-Log "vc_redist.x86 terminou com código $($p.ExitCode); agora $(Get-VcRuntimeVersion)"
+        Remove-Item -LiteralPath $setup -Force -ErrorAction SilentlyContinue
+        $depois = Get-VcRuntimeVersion
+        if (-not $depois -or $depois -lt $min) { throw "versão continua $depois" }
+    } catch {
+        Write-Log "instalação do Visual C++ falhou: $($_.Exception.Message)"
+        [void](Show-KitDialog -IconPath $icon -Title 'OpenBLOPS Kit' -Heading (L 'vcrt.heading') -Text (L 'vcrt.failed') -Buttons (L 'common.close'))
+    }
+}
+try { Confirm-VcRuntime } catch { Write-Log "verificação do Visual C++ falhou: $($_.Exception.Message)" }
+
 # Abre o jogo com as opções de tela gravadas pelo instalador e espera ele fechar.
 $exe = Join-Path $dir $(if ($Game -eq 'mp') { 'OpenBLOPS-MP.exe' } else { 'OpenBLOPS.exe' })
 $argsFile = Join-Path $dir 'launch-args.txt'
