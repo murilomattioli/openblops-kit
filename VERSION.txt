@@ -1,4 +1,4 @@
-kit: v1.6.0
+kit: v1.6.1
 OpenBLOPS-NX commit cab741042bb1b8f99434c548ff14bdbd67376512
 fonte: https://github.com/HDErick/OpenBLOPS-NX
 patches do kit: patches/0001-cgame-fallback-for-missing-com_maxclients.patch, patches/0002-borderless-window-r_noBorder.patch, patches/0003-kit-command-file.patch, patches/0004-splitscreen-keep-player-two-pad.patch
