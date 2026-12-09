@@ -1,3 +1,4 @@
 dist/
 *.zip
 relay/.wrangler/
+bin/steam_api.dll

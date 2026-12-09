@@ -38,7 +38,7 @@ param(
 [void](Initialize-KitLanguage $InstallDir $Language)   # mensagens do aviso abaixo já no idioma salvo ou do Windows
 Assert-NoSmartAppControl
 
-$kitFiles = @('bin\OpenBLOPS.exe', 'bin\OpenBLOPS-MP.exe', 'bin\steam_api.dll', 'bin\LICENSE-OpenBLOPS-GPL3.txt',
+$kitFiles = @('bin\OpenBLOPS.exe', 'bin\OpenBLOPS-MP.exe', 'bin\LICENSE-OpenBLOPS-GPL3.txt',
     'VERSION.txt', 'tools\ui.ps1', 'tools\strings.ps1')
 
 $setupFiles = @('install.ps1', 'VERSION.txt', 'tools\common.ps1', 'tools\Kit.cs', 'tools\KitLauncher.cs', 'tools\strings.ps1', 'tools\ui.ps1')
@@ -66,6 +66,7 @@ if ($Update) {
     # o Steam e as configurações ficam como estão. Falha (por exemplo, jogo aberto) devolve código 1.
     if (-not (Test-Path -LiteralPath (Join-Path $InstallDir 'launch-args.txt'))) { Write-Warn2 (L 'inst.oldinstall'); exit 1 }
     foreach ($f in $kitFiles) { Copy-Item -LiteralPath (Join-Path $PSScriptRoot $f) -Destination $InstallDir -Force }
+    try { Install-SteamApi $PSScriptRoot $InstallDir } catch { Write-Warn2 $_.Exception.Message; exit 1 }
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'tools\launch.ps1') -Destination (Join-Path $InstallDir 'launch.ps1') -Force
     Copy-SetupFiles $PSScriptRoot
     Get-ChildItem -LiteralPath $InstallDir -File | Unblock-File
@@ -148,6 +149,7 @@ if ($SteamRefresh) {
     Write-Step (L 'inst.installing' (Format-DisplayPath $InstallDir))
     New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
     foreach ($f in $kitFiles) { Copy-Item -LiteralPath (Join-Path $kit $f) -Destination $InstallDir -Force }
+    Install-SteamApi $kit $InstallDir
     Copy-Item -LiteralPath (Join-Path $kit 'tools\launch.ps1') -Destination (Join-Path $InstallDir 'launch.ps1') -Force
     Copy-SetupFiles $kit
     Set-Content -LiteralPath (Join-Path $InstallDir 'language.txt') -Value $lang -Encoding ASCII

@@ -157,7 +157,8 @@ if ($Game) {
             foreach ($side in 'host', 'client') {
                 $d = Join-Path $root $side
                 if (-not (Test-Path $d)) { New-Item -ItemType Directory -Force $d | Out-Null }
-                foreach ($f in 'OpenBLOPS.exe', 'steam_api.dll') { Copy-Item (Join-Path $kit "bin\$f") $d -Force }
+                Copy-Item (Join-Path $kit 'bin\OpenBLOPS.exe') $d -Force
+                . (Join-Path $kit 'tools\common.ps1'); Install-SteamApi $kit $d
                 foreach ($f in 'binkw32.dll', 'localization.txt') { $s = Join-Path $GameDir $f; if (Test-Path $s) { Copy-Item $s $d -Force } }
                 foreach ($j in 'main', 'zone') { $l = Join-Path $d $j; if (-not (Test-Path $l)) { New-Item -ItemType Junction -Path $l -Target (Join-Path $GameDir $j) | Out-Null } }
                 Get-ChildItem (Join-Path $d 'main') -Filter 'console_mp_*.log' -ErrorAction SilentlyContinue | Out-Null

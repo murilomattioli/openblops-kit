@@ -150,6 +150,30 @@ function Format-DisplayPath([string] $path) {
     return $path
 }
 
+function Install-SteamApi([string] $Kit, [string] $InstallDir) {
+    # O steam_api.dll (Steamworks, da Valve) não vem no zip: sai do código do OpenBLOPS-NX no commit do VERSION.txt
+    # e só é usado se o SHA-256 bater. O do jogo é antigo demais (não tem as funções SteamInternal_* do executável).
+    $version = Get-Content -LiteralPath (Join-Path $Kit 'VERSION.txt') -Encoding UTF8
+    $commit = ($version | Where-Object { $_ -match '^OpenBLOPS-NX commit ([0-9a-f]{40})' } | Select-Object -First 1) -replace '^OpenBLOPS-NX commit ', ''
+    $want = ($version | Where-Object { $_ -match '^sha256 [0-9a-f]{64}\s+steam_api\.dll$' } | Select-Object -First 1) -replace '^sha256 ([0-9a-f]{64}).*$', '$1'
+    if (-not $commit -or -not $want) { throw (L 'inst.steamapi.fail' 'VERSION.txt') }
+    $dest = Join-Path $InstallDir 'steam_api.dll'
+    $ok = { param($p) (Test-Path -LiteralPath $p) -and (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash -eq $want }
+    if (& $ok $dest) { return }
+    $local = Join-Path $Kit 'bin\steam_api.dll'   # existe quando o kit foi compilado neste PC (build-from-source.ps1)
+    if (& $ok $local) { Copy-Item -LiteralPath $local -Destination $dest -Force; return }
+    Write-Info (L 'inst.steamapi.get')
+    $tmp = Join-Path $env:TEMP ("steam_api-" + [guid]::NewGuid().ToString('N') + '.dll')
+    try {
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+        $url = "https://raw.githubusercontent.com/HDErick/OpenBLOPS-NX/$commit/src/steam/redistributable_bin/steam_api.dll"
+        try { Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $tmp } catch { throw (L 'inst.steamapi.fail' $_.Exception.Message) }
+        if (-not (& $ok $tmp)) { throw (L 'inst.steamapi.fail' 'SHA-256') }
+        New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
+        Move-Item -LiteralPath $tmp -Destination $dest -Force
+    } finally { Remove-Item -LiteralPath $tmp -ErrorAction SilentlyContinue }
+}
+
 function Import-Kit {
     if (-not ('Bo1Kit.Steam' -as [type])) {
         $src = Get-Content -Raw -Encoding UTF8 (Join-Path $PSScriptRoot 'Kit.cs')

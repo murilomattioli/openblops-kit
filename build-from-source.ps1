@@ -67,10 +67,11 @@ Write-Step 'Compilando (32 bits, split-screen ligado)'
 if ($LASTEXITCODE) { throw 'A compilação falhou; veja o log acima.' }
 $out = Join-Path $src 'build-nx\PC-build'
 foreach ($f in 'OpenBLOPS.exe', 'OpenBLOPS-MP.exe') { Copy-Item (Join-Path $out $f) (Join-Path $PSScriptRoot 'bin') -Force }
+# steam_api.dll fica só neste PC (.gitignore); o install.ps1 baixa o mesmo arquivo do OpenBLOPS-NX e confere o SHA-256
 Copy-Item (Join-Path $src 'src\steam\redistributable_bin\steam_api.dll') (Join-Path $PSScriptRoot 'bin') -Force
 Copy-Item (Join-Path $src 'LICENSE') (Join-Path $PSScriptRoot 'bin\LICENSE-OpenBLOPS-GPL3.txt') -Force
 
-$hashes = Get-FileHash (Join-Path $PSScriptRoot 'bin\OpenBLOPS.exe'), (Join-Path $PSScriptRoot 'bin\OpenBLOPS-MP.exe') -Algorithm SHA256
+$hashes = Get-FileHash (Join-Path $PSScriptRoot 'bin\OpenBLOPS.exe'), (Join-Path $PSScriptRoot 'bin\OpenBLOPS-MP.exe'), (Join-Path $PSScriptRoot 'bin\steam_api.dll') -Algorithm SHA256
 # a linha "kit: vX.Y.Z" é a versão do kit que o iniciador compara com as releases; mantém a atual
 $kitLine = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'VERSION.txt') -ErrorAction SilentlyContinue | Where-Object { $_ -match '^kit:' } | Select-Object -First 1
 $v = @()
