@@ -18,13 +18,14 @@ creates shortcuts for split-screen and direct IP online play.
 [Play split-screen](#-play-split-screen) ·
 [Online play](#-online-play) ·
 [Troubleshooting](#-troubleshooting) ·
-[Advanced](#-advanced)
+[Advanced](#-advanced) ·
+[Legal and license](#-legal-and-license)
 
 ---
 
 ## ✅ Requirements
 
-- 💻 Windows 10 or 11.
+- 💻 Windows 10 or 11, with internet during the install.
 - 🕹️ [Call of Duty: Black Ops](https://store.steampowered.com/app/42700/) installed through
   [Steam](https://store.steampowered.com/about/). Zombie map packs (DLC) work if you own them.
 - 🎮 Two controllers. Xbox controllers work out of the box
@@ -343,8 +344,8 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1 -NoSteam -Yes
 **Rebuilding the binaries**
 
 `bin\` contains the compiled executables; [`VERSION.txt`](VERSION.txt) lists the upstream commit, the kit's patches and the
-SHA-256 of each. [`patches\`](patches) holds the kit's fixes on top of upstream (`0001-cgame-fallback-for-missing-com_maxclients.patch`
-, `0002-borderless-window-r_noBorder.patch` and `0003-kit-command-file.patch`); `build-from-source.ps1` applies them in order.
+SHA-256 of each. [`patches\`](patches) holds the kit's fixes on top of upstream (`0001-cgame-fallback-for-missing-com_maxclients.patch`,
+`0002-borderless-window-r_noBorder.patch`, `0003-kit-command-file.patch` and `0004-splitscreen-keep-player-two-pad.patch`); `build-from-source.ps1` applies them in order.
 Rebuilding requires [Visual Studio 2022 Build Tools](https://visualstudio.microsoft.com/downloads/) with the C++ workload,
 and git:
 
@@ -354,10 +355,35 @@ powershell -ExecutionPolicy Bypass -File .\build-from-source.ps1
 
 Add `-Commit <hash>` to build a different upstream commit. Everyone playing online together needs the same build.
 
-**License and credits**
-
-[OpenBLOPS-NX](https://github.com/HDErick/OpenBLOPS-NX) is licensed under GPL-3.0
-([`bin/LICENSE-OpenBLOPS-GPL3.txt`](bin/LICENSE-OpenBLOPS-GPL3.txt)) and is a community project not affiliated with
-Activision. Black Ops is a trademark of Activision; each player needs their own copy of the game.
-
 </details>
+
+---
+
+## 📜 Legal and license
+
+- This kit is a community project. It is **not affiliated with or endorsed by Activision or Valve**. Call of Duty and
+  Black Ops are trademarks of Activision Publishing, Inc.; Steam is a trademark of Valve Corporation.
+- The kit does not include any game files. Each player needs their own
+  [copy of Black Ops on Steam](https://store.steampowered.com/app/42700/).
+- The kit's own files (installer, launcher, scripts, relay and docs) are under the [MIT License](LICENSE).
+
+**Third-party parts**
+
+| Part | Where | License |
+|---|---|---|
+| [OpenBLOPS-NX](https://github.com/HDErick/OpenBLOPS-NX) | `bin\OpenBLOPS.exe`, `bin\OpenBLOPS-MP.exe` | GPL-3.0 ([`bin/LICENSE-OpenBLOPS-GPL3.txt`](bin/LICENSE-OpenBLOPS-GPL3.txt)) |
+| Kit patches to OpenBLOPS-NX | [`patches\`](patches) | GPL-3.0, like the code they change |
+| Steamworks API (`steam_api.dll`) | Not included; the installer downloads it from the OpenBLOPS-NX source at the pinned commit and checks its SHA-256 | © Valve Corporation, Steamworks redistributable |
+| DirectX SDK, 7-Zip | Downloaded only by `build-from-source.ps1` | Their own licenses; not included in the kit |
+
+**Source code of the executables:** [`VERSION.txt`](VERSION.txt) lists the exact upstream commit and the patches used.
+The upstream source is on [GitHub](https://github.com/HDErick/OpenBLOPS-NX), the patches are in this repository and
+`build-from-source.ps1` rebuilds the same binaries (see [Advanced](#-advanced)).
+
+**Crash reports and privacy**
+
+- Reports are sent only after you confirm, unless you create the `autoreport` file.
+- Before sending, the kit removes your Windows user name, PC name and part of each IP from the logs.
+- A report becomes a **public** [GitHub issue](https://github.com/murilomattioli/openblops-kit/issues). Do not write
+  personal data in the description.
+- The relay uses your IP address only to limit reports per hour and per day; these counters expire in about a day.

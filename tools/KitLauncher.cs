@@ -13,7 +13,7 @@ using System.Windows.Forms;
 [assembly: AssemblyProduct("OpenBLOPS Kit")]
 [assembly: AssemblyDescription("Launcher for the OpenBLOPS Kit (open source)")]
 [assembly: AssemblyCompany("openblops-kit")]
-[assembly: AssemblyCopyright("GPL-3.0")]
+[assembly: AssemblyCopyright("Copyright (c) 2026 murilomattioli. MIT License.")]
 [assembly: AssemblyVersion("1.0.0.0")]
 [assembly: AssemblyFileVersion("1.0.0.0")]
 

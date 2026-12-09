@@ -18,13 +18,14 @@ biblioteca do Steam e cria os atalhos para tela dividida e para jogar online por
 [Jogar em tela dividida](#-jogar-em-tela-dividida) ·
 [Jogar online](#-jogar-online) ·
 [Solução de problemas](#-solução-de-problemas) ·
-[Avançado](#-avançado)
+[Avançado](#-avançado) ·
+[Aspectos legais e licença](#-aspectos-legais-e-licença)
 
 ---
 
 ## ✅ Requisitos
 
-- 💻 Windows 10 ou 11.
+- 💻 Windows 10 ou 11, com internet durante a instalação.
 - 🕹️ [Call of Duty: Black Ops](https://store.steampowered.com/app/42700/?l=brazilian) instalado pelo
   [Steam](https://store.steampowered.com/about/?l=brazilian). Os pacotes de mapas de zumbis (DLC) funcionam, se você tiver.
 - 🎮 Dois controles. Controles de Xbox funcionam direto
@@ -347,8 +348,8 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1 -NoSteam -Yes
 
 `bin\` tem os executáveis compilados; o [`VERSION.txt`](VERSION.txt) mostra o commit de origem, os patches do kit e o
 SHA-256 de cada um. A pasta [`patches\`](patches) tem as correções do kit sobre o projeto original
-(`0001-cgame-fallback-for-missing-com_maxclients.patch`, `0002-borderless-window-r_noBorder.patch` e
-`0003-kit-command-file.patch`); o
+(`0001-cgame-fallback-for-missing-com_maxclients.patch`, `0002-borderless-window-r_noBorder.patch`, `0003-kit-command-file.patch` e
+`0004-splitscreen-keep-player-two-pad.patch`); o
 `build-from-source.ps1` aplica todas, em ordem.
 Para recompilar, você precisa do [Visual Studio 2022 Build Tools](https://visualstudio.microsoft.com/pt-br/downloads/) com
 a carga de trabalho de C++, e do git:
@@ -359,10 +360,35 @@ powershell -ExecutionPolicy Bypass -File .\build-from-source.ps1
 
 Use `-Commit <hash>` para compilar outro commit do projeto original. Todos que jogam online juntos precisam da mesma versão.
 
-**Licença e créditos**
-
-O [OpenBLOPS-NX](https://github.com/HDErick/OpenBLOPS-NX) tem licença GPL-3.0
-([`bin/LICENSE-OpenBLOPS-GPL3.txt`](bin/LICENSE-OpenBLOPS-GPL3.txt)) e é um projeto da comunidade sem ligação com a
-Activision. Black Ops é marca da Activision; cada jogador precisa da própria cópia do jogo.
-
 </details>
+
+---
+
+## 📜 Aspectos legais e licença
+
+- Este kit é um projeto da comunidade. **Não tem ligação com a Activision nem com a Valve, nem é aprovado por elas.**
+  Call of Duty e Black Ops são marcas da Activision Publishing, Inc.; Steam é marca da Valve Corporation.
+- O kit não inclui nenhum arquivo do jogo. Cada jogador precisa da própria
+  [cópia do Black Ops na Steam](https://store.steampowered.com/app/42700/).
+- Os arquivos do próprio kit (instalador, iniciador, scripts, relay e documentação) estão sob a [Licença MIT](LICENSE).
+
+**Partes de terceiros**
+
+| Parte | Onde | Licença |
+|---|---|---|
+| [OpenBLOPS-NX](https://github.com/HDErick/OpenBLOPS-NX) | `bin\OpenBLOPS.exe`, `bin\OpenBLOPS-MP.exe` | GPL-3.0 ([`bin/LICENSE-OpenBLOPS-GPL3.txt`](bin/LICENSE-OpenBLOPS-GPL3.txt)) |
+| Patches do kit sobre o OpenBLOPS-NX | [`patches\`](patches) | GPL-3.0, como o código que alteram |
+| Steamworks API (`steam_api.dll`) | Não vem no kit; o instalador baixa do código do OpenBLOPS-NX no commit fixado e confere o SHA-256 | © Valve Corporation, redistribuível do Steamworks |
+| DirectX SDK, 7-Zip | Baixados só pelo `build-from-source.ps1` | Licenças próprias; não vêm no kit |
+
+**Código-fonte dos executáveis:** o [`VERSION.txt`](VERSION.txt) mostra o commit exato do projeto original e os patches
+usados. O código original está no [GitHub](https://github.com/HDErick/OpenBLOPS-NX), os patches estão neste repositório
+e o `build-from-source.ps1` recompila os mesmos executáveis (veja [Avançado](#-avançado)).
+
+**Relatórios de crash e privacidade**
+
+- O relatório só é enviado depois que você confirma, a menos que você crie o arquivo `autoreport`.
+- Antes do envio, o kit remove dos logs o seu nome de usuário do Windows, o nome do PC e parte de cada IP.
+- O relatório vira uma [issue](https://github.com/murilomattioli/openblops-kit/issues) **pública** no GitHub. Não escreva
+  dados pessoais na descrição.
+- O relay usa o seu endereço IP só para limitar envios por hora e por dia; esses contadores expiram em cerca de um dia.
